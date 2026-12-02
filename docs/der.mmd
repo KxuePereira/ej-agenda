@@ -1,0 +1,88 @@
+erDiagram
+  EMPRESA {
+    smallint id PK
+    varchar nome
+    varchar whatsapp
+    text regiao_atendimento
+    int duracao_visita_min
+    int intervalo_slots_min
+    int antecedencia_min_horas
+  }
+  USUARIOS {
+    serial id PK
+    varchar nome
+    varchar email UK
+    varchar senha_hash
+    boolean ativo
+  }
+  HORARIOS_ATENDIMENTO {
+    smallint dia_semana PK
+    time hora_inicio
+    time hora_fim
+    boolean ativo
+  }
+  SERVICOS {
+    serial id PK
+    varchar nome UK
+    text descricao
+    boolean ativo
+  }
+  CLIENTES {
+    serial id PK
+    varchar nome
+    varchar telefone UK
+    varchar email
+  }
+  ENDERECOS {
+    serial id PK
+    int cliente_id FK
+    char cep
+    varchar logradouro
+    varchar numero
+    varchar bairro
+    boolean zona_norte
+  }
+  VISITAS {
+    serial id PK
+    int cliente_id FK
+    int endereco_id FK
+    int servico_id FK
+    timestamptz inicio
+    timestamptz fim
+    enum status
+    text descricao_cliente
+  }
+  OBRAS {
+    serial id PK
+    int cliente_id FK
+    int endereco_id FK
+    int servico_id FK
+    int visita_id FK
+    varchar titulo
+    date data_inicio
+    date data_fim
+    numeric valor_orcado
+    enum status
+  }
+  BLOQUEIOS {
+    serial id PK
+    timestamptz inicio
+    timestamptz fim
+    varchar motivo
+  }
+  VISITAS_HISTORICO {
+    serial id PK
+    int visita_id FK
+    enum status_de
+    enum status_para
+    timestamptz alterado_em
+  }
+  CLIENTES ||--o{ ENDERECOS : "possui"
+  CLIENTES ||--o{ VISITAS : "agenda"
+  CLIENTES ||--o{ OBRAS : "contrata"
+  ENDERECOS ||--o{ VISITAS : "local"
+  ENDERECOS ||--o{ OBRAS : "local"
+  SERVICOS ||--o{ VISITAS : "tipo"
+  SERVICOS ||--o{ OBRAS : "tipo"
+  VISITAS |o--o{ OBRAS : "origina"
+  VISITAS ||--o{ VISITAS_HISTORICO : "registra"
